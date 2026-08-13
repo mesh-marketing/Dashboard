@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mesh × Rana Pasta AU – Sampling Program Dashboard | Aug 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700;1,800&family=Montserrat:wght@400;500;600;700;800;900&family=Open+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+<style>
+:root{
+  --black:#171310;--dark:#2A211A;--mid:#5C5347;--muted:#8C8275;--silver:#C7BEAE;
+  --line:#E7E0D2;--bg:#F5F1E8;--cream:#FBF8F1;--white:#FFFFFF;
+  --tomato:#C1432A;--tomato2:#D65A38;--tomato-light:#FBEAE3;
+  --basil:#6E6759;--basil2:#5A5347;--basil-light:#EDE6D5;--stone:#DCD2BE;--ink:#3E3A33;
+  --shadow-sm:0 1px 4px rgba(0,0,0,.07);--shadow-md:0 4px 16px rgba(0,0,0,.10);--shadow-lg:0 8px 32px rgba(0,0,0,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Open Sans',sans-serif;background:var(--bg);color:var(--dark);font-size:13px}
+
+/* MAIN */
+#main{display:none;max-width:1440px;margin:0 auto;padding:28px}
+@media(max-width:640px){#main{padding:14px}}
+
+/* HERO */
+.hero{background:var(--stone);padding:0;color:var(--ink);position:relative;overflow:hidden;margin-bottom:24px;display:grid;grid-template-columns:1fr auto;border:1px solid var(--line)}
+.hero-body{padding:40px 48px;position:relative;z-index:1}
+.hero-eyebrow{font-family:'Montserrat',sans-serif;font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:rgba(62,58,51,.6);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.hero-eyebrow::before{content:'';display:inline-block;width:28px;height:3px;background:var(--tomato);flex-shrink:0}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(28px,3.5vw,46px);font-weight:800;line-height:1.08;margin-bottom:10px;color:var(--ink);font-style:italic}
+.hero h1 strong{color:var(--tomato);font-style:normal;font-weight:900}
+.hero-sub{font-size:13px;color:rgba(62,58,51,.62);font-weight:400;margin-bottom:32px}
+.hero-kpi-row{display:flex;gap:1px;flex-wrap:wrap}
+.hero-kpi{background:rgba(62,58,51,.055);padding:18px 22px;flex:1;min-width:110px;border-left:3px solid rgba(62,58,51,.15);transition:background .15s}
+.hero-kpi:hover{background:rgba(62,58,51,.1)}
+.hero-kpi-lbl{font-family:'Montserrat',sans-serif;font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(62,58,51,.6);margin-bottom:8px}
+.hero-kpi-val{font-family:'Montserrat',sans-serif;font-size:clamp(22px,2.6vw,34px);font-weight:900;line-height:1;color:var(--ink)}
+.hero-kpi-val.ac{color:var(--tomato)}
+.hero-kpi-sub{font-size:10px;color:rgba(62,58,51,.42);margin-top:4px}
+.hero-deco{background:var(--tomato);width:200px;clip-path:polygon(28% 0%,100% 0%,100% 100%,0% 100%);display:flex;align-items:center;justify-content:flex-end;padding:32px 28px 28px 56px}
+.hero-deco-word{font-family:'Montserrat',sans-serif;font-size:60px;font-weight:900;color:rgba(255,255,255,.22);line-height:1;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.06em}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.hero-deco{display:none}}
+
+/* FILTER */
+.filter-bar{background:var(--white);padding:20px 26px;box-shadow:var(--shadow-sm);border:1px solid var(--line);margin-bottom:24px}
+.filter-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;margin-bottom:12px}
+.filter-row:last-child{margin-bottom:0}
+.filter-divider{border:none;border-top:1px solid var(--line);margin:12px 0}
+.fl{font-family:'Montserrat',sans-serif;font-size:9px;font-weight:800;color:var(--basil);letter-spacing:.15em;text-transform:uppercase;white-space:nowrap;padding-top:8px;min-width:72px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.chip{padding:6px 14px;border:1.5px solid var(--line);background:var(--cream);font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap;font-family:'Montserrat',sans-serif;color:var(--mid);letter-spacing:.02em;text-transform:uppercase}
+.chip:hover{border-color:var(--tomato);color:var(--tomato)}
+.chip.active{background:var(--tomato);border-color:var(--tomato);color:#fff}
+.reset-btn{padding:7px 16px;background:var(--basil-light);color:var(--basil);border:1.5px solid var(--basil);font-size:11px;font-weight:700;cursor:pointer;font-family:'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.05em;transition:all .15s}
+.reset-btn:hover{background:var(--basil);color:#fff}
+.filter-hint{font-size:11px;color:var(--silver);font-style:italic;margin-left:10px}
+.sdw{position:relative}
+.sbtn{padding:7px 14px;background:var(--cream);border:1.5px solid var(--line);font-size:11px;font-weight:600;cursor:pointer;font-family:'Montserrat',sans-serif;color:var(--mid);transition:border .15s;text-transform:uppercase;letter-spacing:.04em}
+.sbtn:hover{border-color:var(--basil);color:var(--basil)}
+.sdd{position:absolute;top:calc(100% + 6px);left:0;background:#fff;border:1.5px solid var(--line);box-shadow:var(--shadow-lg);z-index:100;min-width:300px;max-height:340px;overflow-y:auto;display:none}
+.sdd.open{display:block}
+.ssb{padding:9px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
+.ssi{width:100%;padding:6px 10px;border:1.5px solid var(--line);font-family:'Open Sans',sans-serif;font-size:12px;outline:none}
+.ssi:focus{border-color:var(--basil)}
+.si{display:flex;align-items:center;gap:9px;padding:8px 13px;cursor:pointer;font-size:12px;color:var(--dark)}
+.si:hover{background:var(--basil-light)}
+.si.sel{background:var(--basil);color:#fff}
+.scb{width:15px;height:15px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.si.sel .scb{background:var(--tomato);border-color:var(--tomato)}
+.sck{display:none;color:#fff;font-size:10px;font-weight:800}
+.si.sel .sck{display:block}
+
+/* SECTION DIVIDER */
+.section-label{font-family:'Montserrat',sans-serif;font-size:9px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--tomato);margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--line)}
+
+/* GRID */
+.cg{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-bottom:20px}
+@media(max-width:900px){.cg{grid-template-columns:1fr}}
+.cp{background:var(--white);padding:24px 26px;box-shadow:var(--shadow-sm);border:1px solid var(--line)}
+.cp-o{border-top:3px solid var(--tomato)}
+.cp-g{border-top:3px solid var(--basil)}
+.pt{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;margin-bottom:18px;color:var(--basil)}
+.cw{position:relative;height:270px}
+
+/* SKU SECTION */
+.sku-panel{background:var(--white);padding:26px 28px;box-shadow:var(--shadow-sm);border:1px solid var(--line);margin-bottom:20px}
+.sku-cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.sku-cat{padding:8px 16px;border:2px solid var(--line);background:var(--cream);font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;font-family:'Montserrat',sans-serif;color:var(--mid);letter-spacing:.04em;text-transform:uppercase}
+.sku-cat:hover{border-color:var(--tomato);color:var(--tomato)}
+.sku-cat.active{background:var(--basil);border-color:var(--basil);color:#fff}
+.sku-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:800px){.sku-grid{grid-template-columns:1fr}}
+.sku-chart-wrap{height:320px;position:relative}
+.sku-tbl{overflow-y:auto;max-height:320px}
+
+/* TABLE */
+.tg{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-bottom:20px}
+@media(max-width:900px){.tg{grid-template-columns:1fr}}
+.tp{background:var(--white);padding:22px 26px;box-shadow:var(--shadow-sm);border:1px solid var(--line)}
+.sort-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.sort-select{padding:5px 10px;border:1.5px solid var(--line);font-family:'Montserrat',sans-serif;font-size:10px;font-weight:600;outline:none;cursor:pointer;background:#fff;color:var(--mid);text-transform:uppercase;letter-spacing:.04em}
+.sort-select:focus{border-color:var(--basil)}
+.ts{width:100%;padding:8px 12px;border:1.5px solid var(--line);font-family:'Open Sans',sans-serif;font-size:13px;outline:none;margin-bottom:12px;color:var(--dark);background:var(--cream)}
+.ts:focus{border-color:var(--tomato)}
+.dt{width:100%;border-collapse:collapse}
+.dt th{font-family:'Montserrat',sans-serif;font-size:8px;font-weight:800;color:var(--silver);letter-spacing:.14em;text-transform:uppercase;padding:8px 10px;text-align:left;border-bottom:2px solid var(--line);cursor:pointer;user-select:none;white-space:nowrap}
+.dt th:hover{color:var(--tomato)}
+.dt td{padding:9px 10px;border-bottom:1px solid var(--line);font-size:12.5px;vertical-align:middle;color:var(--dark)}
+.dt tbody tr:hover{background:var(--basil-light);cursor:pointer}
+.dt tbody tr:last-child td{border-bottom:none}
+.badge{display:inline-block;padding:3px 10px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-family:'Montserrat',sans-serif}
+.rn{font-family:'Montserrat',sans-serif;font-size:11px;font-weight:800;color:var(--line)}
+.r1 .rn{color:var(--tomato)}
+.uv{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:800;color:var(--tomato)}
+.rv{font-family:'Montserrat',sans-serif;font-size:11px;color:var(--mid)}
+.ft-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;background:#FFF3D0;border:1px solid #E8A020;font-size:9px;font-weight:800;color:#8A5A00;font-family:'Montserrat',sans-serif;letter-spacing:.06em;text-transform:uppercase;vertical-align:middle;margin-left:6px}
+.uv-ft{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:800;color:#E8A020}
+.ft-row td{background:#FFFDF5}
+.ft-row:hover td{background:#FFF8E0 !important}
+
+/* MODAL */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto}
+.mo.open{display:flex}
+.mc2{background:#fff;max-width:920px;width:100%;box-shadow:var(--shadow-lg);overflow:hidden}
+.mh{background:var(--basil);color:#fff;padding:24px 32px;display:flex;justify-content:space-between;align-items:flex-start;border-left:5px solid var(--tomato)}
+.mt{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:4px;font-style:italic}
+.ms{font-size:12px;opacity:.6}
+.mx{background:rgba(255,255,255,.15);border:none;color:#fff;width:34px;height:34px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;font-weight:800}
+.mx:hover{background:var(--tomato)}
+.mb{background:var(--bg);padding:28px 32px}
+.msec{background:#fff;border:1px solid var(--line);padding:18px;margin-bottom:16px}
+.msec:last-child{margin-bottom:0}
+.mst{font-family:'Montserrat',sans-serif;font-size:9px;font-weight:800;color:var(--tomato);letter-spacing:.16em;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.mst::after{content:'';flex:1;height:1px;background:var(--line)}
+.mkg{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.mk{background:var(--cream);padding:14px;border-top:3px solid var(--line)}
+.mk.ac{border-top-color:var(--tomato)}
+.mk.gr{border-top-color:var(--basil)}
+.mkl{font-family:'Montserrat',sans-serif;font-size:8px;font-weight:800;color:var(--silver);letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+.mkv{font-family:'Montserrat',sans-serif;font-size:17px;font-weight:900;color:var(--dark)}
+.mkv.ac{color:var(--tomato)}
+.mkv.gr{color:var(--basil)}
+</style>
+</head>
+<body>
+
+<div id="main" style="display:block">
+  <div class="hero">
+    <div class="hero-body">
+      <div class="hero-eyebrow">MESH × RANA PASTA &nbsp;·&nbsp; AUSTRALIA &nbsp;·&nbsp; AUGUST 2026</div>
+      <h1>In-store sampling<br><strong>Dashboard</strong></h1>
+      <div class="hero-sub">Woolworths &amp; Coles &nbsp;·&nbsp; NSW &nbsp;·&nbsp; VIC &nbsp;·&nbsp; QLD &nbsp;·&nbsp; WA &nbsp;·&nbsp; SA</div>
+      <div class="hero-kpi-row">
+        <div class="hero-kpi"><div class="hero-kpi-lbl">Total shifts</div><div class="hero-kpi-val ac" id="ks">—</div><div class="hero-kpi-sub">worked</div></div>
+        <div class="hero-kpi"><div class="hero-kpi-lbl">Packs sold</div><div class="hero-kpi-val" id="ku">—</div><div class="hero-kpi-sub">at register</div></div>
+        <div class="hero-kpi"><div class="hero-kpi-lbl">Revenue</div><div class="hero-kpi-val ac" id="krev">—</div><div class="hero-kpi-sub">AUD generated</div></div>
+        <div class="hero-kpi"><div class="hero-kpi-lbl">Revenue / hour</div><div class="hero-kpi-val" id="krph">—</div><div class="hero-kpi-sub">AUD per hour worked</div></div>
+        <div class="hero-kpi"><div class="hero-kpi-lbl">Total tastings</div><div class="hero-kpi-val" id="kd">—</div><div class="hero-kpi-sub">samples given</div></div>
+        <div class="hero-kpi"><div class="hero-kpi-lbl">Packs / hour</div><div class="hero-kpi-val" id="kp">—</div><div class="hero-kpi-sub">per hour worked</div></div>
+      </div>
+    </div>
+    <div class="hero-deco"><div class="hero-deco-word">AU</div></div>
+  </div>
+
+  <div class="filter-bar">
+    <div class="filter-row">
+      <span class="fl">State</span><div class="chips" id="crg"></div>
+      <span class="fl" style="margin-left:16px">Retailer</span><div class="chips" id="crt"></div>
+    </div>
+    <hr class="filter-divider">
+    <div class="filter-row">
+      <span class="fl">Category</span><div class="chips" id="cc"></div>
+    </div>
+    <hr class="filter-divider">
+    <div class="filter-row" style="align-items:center">
+      <span class="fl">Week</span>
+      <div class="sdw" id="wdw">
+        <button class="sbtn" onclick="toggleWDD()" id="wbl">All weeks</button>
+        <div class="sdd" id="wdd">
+          <div class="ssb"><input type="text" class="ssi" placeholder="Search weeks…" oninput="filterWL(this.value)" id="wsi"></div>
+          <div id="wl"></div>
+        </div>
+      </div>
+    </div>
+    <hr class="filter-divider">
+    <div class="filter-row" style="align-items:center">
+      <span class="fl">Store</span>
+      <div class="sdw" id="sdw">
+        <button class="sbtn" onclick="toggleDD()" id="sbl">All stores</button>
+        <div class="sdd" id="sdd">
+          <div class="ssb"><input type="text" class="ssi" placeholder="Search stores…" oninput="filterSL(this.value)" id="ssi"></div>
+          <div id="sl"></div>
+        </div>
+      </div>
+      <span class="fl" style="margin-left:16px">Ambassador</span>
+      <div class="sdw" id="edw">
+        <button class="sbtn" onclick="toggleEDD()" id="ebl">All ambassadors</button>
+        <div class="sdd" id="edd">
+          <div class="ssb"><input type="text" class="ssi" placeholder="Search…" oninput="filterEL(this.value)" id="esi"></div>
+          <div id="el"></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;margin-top:14px">
+      <button class="reset-btn" onclick="resetAll()">↺ Reset all filters</button>
+      <span class="filter-hint" id="fhint"></span>
+    </div>
+  </div>
+
+  <div class="section-label">Performance overview</div>
+  <div class="cg" style="margin-bottom:20px">
+    <div class="cp cp-o"><div class="pt">Packs by category</div><div class="cw"><canvas id="ccat"></canvas></div></div>
+    <div class="cp cp-g"><div class="pt">Packs by state</div><div class="cw"><canvas id="creg"></canvas></div></div>
+  </div>
+  <div class="cg" style="margin-bottom:24px">
+    <div class="cp cp-o"><div class="pt">Top stores — packs sold</div><div class="cw"><canvas id="csto"></canvas></div></div>
+    <div class="cp cp-g"><div class="pt">Top ambassadors — packs sold</div><div class="cw"><canvas id="cchmp"></canvas></div></div>
+  </div>
+
+  <div class="section-label">SKU performance — which packs are selling</div>
+  <div class="sku-panel" style="border-top:3px solid var(--basil)">
+    <div style="display:flex;align-items:baseline;gap:16px;margin-bottom:18px;flex-wrap:wrap">
+      <div class="pt" style="margin-bottom:0">Top SKUs by category</div>
+      <div style="font-size:11px;color:var(--muted);font-style:italic">Select a category to see the pack breakdown</div>
+    </div>
+    <div class="sku-cats" id="sku-cats"></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;margin-top:-8px">
+      <div style="width:14px;height:14px;background:#E8A020;border-radius:2px;flex-shrink:0"></div>
+      <span style="font-family:'Montserrat',sans-serif;font-size:10px;font-weight:700;color:#8A5A00;letter-spacing:.06em;text-transform:uppercase">★ Featured launch SKU (highlighted in gold)</span>
+      <span style="font-size:10px;color:var(--muted);margin-left:4px">RN-TG01 · RN-PM02 · RN-BP03</span>
+    </div>
+    <div class="sku-grid">
+      <div><div class="sku-chart-wrap"><canvas id="csku"></canvas></div></div>
+      <div class="sku-tbl">
+        <table class="dt" id="tsku">
+          <thead><tr><th>#</th><th>Pack</th><th>Units</th><th>Revenue</th></tr></thead>
+          <tbody id="tsku-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="cg" style="margin-bottom:24px">
+    <div class="cp cp-g"><div class="pt">Tastings by store</div><div class="cw"><canvas id="cdemo"></canvas></div></div>
+    <div class="cp cp-o"><div class="pt">Packs sold by week</div><div class="cw"><canvas id="cwk"></canvas></div></div>
+  </div>
+
+  <div class="section-label">Detailed breakdowns</div>
+  <div class="tg">
+    <div class="tp">
+      <div class="sort-header">
+        <div class="pt" style="margin-bottom:0">Store performance</div>
+        <select class="sort-select" id="st-sort" onchange="stSort=this.value;rST(stQ)">
+          <option value="units">Units</option><option value="rev">Revenue</option>
+          <option value="demos">Tastings</option><option value="ratio">Ratio</option>
+          <option value="retailer">Retailer</option><option value="store">Store name</option>
+        </select>
+      </div>
+      <input class="ts" placeholder="Search stores…" oninput="stQ=this.value;rST(stQ)">
+      <table class="dt"><thead><tr>
+        <th>#</th><th>Store</th><th>Shifts</th><th>Ret.</th><th>Tastings</th><th>Units</th><th>Revenue</th><th>Ratio</th>
+      </tr></thead><tbody id="tst"></tbody></table>
+    </div>
+    <div class="tp">
+      <div class="sort-header">
+        <div class="pt" style="margin-bottom:0">Rana ambassadors</div>
+        <select class="sort-select" id="ch-sort" onchange="chSort=this.value;rCH(chQ)">
+          <option value="units">Units</option><option value="rev">Revenue</option>
+          <option value="demos">Tastings</option><option value="name">Name</option>
+        </select>
+      </div>
+      <input class="ts" placeholder="Search ambassadors…" oninput="chQ=this.value;rCH(chQ)">
+      <table class="dt"><thead><tr>
+        <th>#</th><th>Ambassador</th><th>Tastings</th><th>Units</th><th>Revenue</th><th>Ratio</th>
+      </tr></thead><tbody id="tch"></tbody></table>
+    </div>
+  </div>
+
+  <div style="margin-bottom:28px">
+    <div class="tp">
+      <div class="pt">Performance by retailer</div>
+      <table class="dt"><thead><tr>
+        <th>Retailer</th><th>Shifts</th><th>Tastings</th><th>Units</th><th>Revenue</th><th>Ratio</th><th>Units/hr</th>
+      </tr></thead><tbody id="trt"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<div class="mo" id="mo" onclick="if(event.target===this)cMD()">
+  <div class="mc2">
+    <div class="mh"><div><div class="mt" id="mtit"></div><div class="ms" id="msub"></div></div><button class="mx" onclick="cMD()">✕</button></div>
+    <div class="mb" id="mbod"></div>
+  </div>
+</div>
+
+<script>
+
+// VISITS: [reportId, state, store, ambassador, date, retailer, hours, tastings, week]
+const VISITS=[[1,"NSW","Woolworths Bondi Junction","Priya Nair","1 Aug","Woolworths",4.53,35,"Week 1"],[2,"NSW","Woolworths Bondi Junction","Jack Sutherland","1 Aug","Woolworths",4.59,32,"Week 1"],[3,"VIC","Coles Chadstone","Isabella Conti","1 Aug","Coles",4.6,42,"Week 1"],[4,"VIC","Woolworths Doncaster","Liam O'Brien","1 Aug","Woolworths",5.47,42,"Week 1"],[5,"QLD","Woolworths Indooroopilly","Chloe Nguyen","1 Aug","Woolworths",5.16,36,"Week 1"],[6,"WA","Coles Claremont","Marco Lombardi","1 Aug","Coles",4.87,31,"Week 1"],[7,"NSW","Coles Chatswood","Priya Nair","2 Aug","Coles",4.9,22,"Week 1"],[8,"NSW","Coles Chatswood","Jack Sutherland","2 Aug","Coles",5.25,45,"Week 1"],[9,"VIC","Coles Chadstone","Isabella Conti","2 Aug","Coles",5.03,18,"Week 1"],[10,"VIC","Woolworths Doncaster","Liam O'Brien","2 Aug","Woolworths",4.65,28,"Week 1"],[11,"QLD","Coles Robina","Chloe Nguyen","2 Aug","Coles",5.32,52,"Week 1"],[12,"SA","Woolworths Norwood","Marco Lombardi","2 Aug","Woolworths",4.94,51,"Week 1"],[13,"NSW","Woolworths Bondi Junction","Priya Nair","8 Aug","Woolworths",5.36,22,"Week 2"],[14,"NSW","Coles Chatswood","Jack Sutherland","8 Aug","Coles",4.97,21,"Week 2"],[15,"VIC","Woolworths Doncaster","Isabella Conti","8 Aug","Woolworths",4.55,52,"Week 2"],[16,"VIC","Woolworths Doncaster","Liam O'Brien","8 Aug","Woolworths",5.36,21,"Week 2"],[17,"QLD","Woolworths Indooroopilly","Chloe Nguyen","8 Aug","Woolworths",4.69,31,"Week 2"],[18,"WA","Coles Claremont","Marco Lombardi","8 Aug","Coles",4.56,50,"Week 2"],[19,"NSW","Woolworths Bondi Junction","Priya Nair","9 Aug","Woolworths",5.08,20,"Week 2"],[20,"NSW","Woolworths Bondi Junction","Jack Sutherland","9 Aug","Woolworths",4.51,24,"Week 2"],[21,"VIC","Coles Chadstone","Isabella Conti","9 Aug","Coles",4.78,46,"Week 2"],[22,"VIC","Coles Chadstone","Liam O'Brien","9 Aug","Coles",5.1,39,"Week 2"],[23,"QLD","Woolworths Indooroopilly","Chloe Nguyen","9 Aug","Woolworths",4.5,26,"Week 2"],[24,"WA","Coles Claremont","Marco Lombardi","9 Aug","Coles",4.81,20,"Week 2"],[25,"NSW","Woolworths Bondi Junction","Priya Nair","15 Aug","Woolworths",5.48,29,"Week 3"],[26,"NSW","Woolworths Bondi Junction","Jack Sutherland","15 Aug","Woolworths",4.7,47,"Week 3"],[27,"VIC","Coles Chadstone","Isabella Conti","15 Aug","Coles",5.18,52,"Week 3"],[28,"VIC","Coles Chadstone","Liam O'Brien","15 Aug","Coles",5.11,50,"Week 3"],[29,"QLD","Woolworths Indooroopilly","Chloe Nguyen","15 Aug","Woolworths",4.86,22,"Week 3"],[30,"WA","Coles Claremont","Marco Lombardi","15 Aug","Coles",4.8,31,"Week 3"],[31,"NSW","Coles Chatswood","Priya Nair","16 Aug","Coles",4.72,30,"Week 3"],[32,"NSW","Coles Chatswood","Jack Sutherland","16 Aug","Coles",4.99,33,"Week 3"],[33,"VIC","Coles Chadstone","Isabella Conti","16 Aug","Coles",4.55,33,"Week 3"],[34,"VIC","Coles Chadstone","Liam O'Brien","16 Aug","Coles",5.45,46,"Week 3"],[35,"QLD","Coles Robina","Chloe Nguyen","16 Aug","Coles",4.73,39,"Week 3"],[36,"WA","Coles Claremont","Marco Lombardi","16 Aug","Coles",5.33,42,"Week 3"],[37,"NSW","Woolworths Bondi Junction","Priya Nair","22 Aug","Woolworths",4.99,35,"Week 4"],[38,"NSW","Woolworths Bondi Junction","Jack Sutherland","22 Aug","Woolworths",4.58,45,"Week 4"],[39,"VIC","Coles Chadstone","Isabella Conti","22 Aug","Coles",5.25,44,"Week 4"],[40,"VIC","Woolworths Doncaster","Liam O'Brien","22 Aug","Woolworths",5.25,33,"Week 4"],[41,"QLD","Coles Robina","Chloe Nguyen","22 Aug","Coles",4.67,25,"Week 4"],[42,"WA","Coles Claremont","Marco Lombardi","22 Aug","Coles",4.58,33,"Week 4"],[43,"NSW","Coles Chatswood","Priya Nair","23 Aug","Coles",5.03,41,"Week 4"],[44,"NSW","Coles Chatswood","Jack Sutherland","23 Aug","Coles",5.21,45,"Week 4"],[45,"VIC","Coles Chadstone","Isabella Conti","23 Aug","Coles",5.35,23,"Week 4"],[46,"VIC","Coles Chadstone","Liam O'Brien","23 Aug","Coles",5.3,39,"Week 4"],[47,"QLD","Coles Robina","Chloe Nguyen","23 Aug","Coles",5.29,23,"Week 4"],[48,"SA","Woolworths Norwood","Marco Lombardi","23 Aug","Woolworths",4.81,32,"Week 4"],[49,"NSW","Woolworths Bondi Junction","Priya Nair","29 Aug","Woolworths",4.72,48,"Week 5"],[50,"NSW","Coles Chatswood","Jack Sutherland","29 Aug","Coles",5.2,26,"Week 5"],[51,"VIC","Woolworths Doncaster","Isabella Conti","29 Aug","Woolworths",4.65,37,"Week 5"],[52,"VIC","Woolworths Doncaster","Liam O'Brien","29 Aug","Woolworths",5.28,42,"Week 5"],[53,"QLD","Woolworths Indooroopilly","Chloe Nguyen","29 Aug","Woolworths",4.74,22,"Week 5"],[54,"SA","Woolworths Norwood","Marco Lombardi","29 Aug","Woolworths",4.57,32,"Week 5"],[55,"NSW","Coles Chatswood","Priya Nair","30 Aug","Coles",4.94,47,"Week 5"],[56,"NSW","Woolworths Bondi Junction","Jack Sutherland","30 Aug","Woolworths",5.5,35,"Week 5"],[57,"VIC","Coles Chadstone","Isabella Conti","30 Aug","Coles",4.82,24,"Week 5"],[58,"VIC","Coles Chadstone","Liam O'Brien","30 Aug","Coles",4.75,25,"Week 5"],[59,"QLD","Coles Robina","Chloe Nguyen","30 Aug","Coles",4.94,49,"Week 5"],[60,"SA","Woolworths Norwood","Marco Lombardi","30 Aug","Woolworths",4.59,25,"Week 5"]];
+// SALES: [reportId, family, category, sku, units, price]
+const SALES=[[1,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",2,6.5],[1,"Filled Pasta","Filled Pasta","Creamy Pumpkin & Cheese Tortellini 565g",3,9.0],[1,"Sauces","Sauces","Tomato & Basil Sauce 400g",1,5.0],[1,"Filled Pasta","Filled Pasta","Four Cheese Ravioli 325g",1,8.0],[2,"Filled Pasta","Filled Pasta","Ricotta & Spinach Tortellini 600g",1,9.5],[2,"Gnocchi","Gnocchi","Potato Gnocchi 500g",2,5.5],[2,"Filled Pasta","Filled Pasta","Basil & Pine Nuts Tortellini 325g",2,8.5],[2,"Sauces","Sauces","Tomato & Basil Sauce 400g",2,5.0],[2,"Gnocchi","Gnocchi","Truffle Gnocchi 400g",2,7.5],[2,"Pasta Kits","Pasta Kits","Tortelloni Pasta Kit for 2",1,12.0],[2,"Flat-Cut Pasta","Flat-Cut Pasta","Pappardelle all'Uovo 250g",1,6.8],[3,"Sauces","Sauces","Tomato & Basil Sauce 400g",2,5.0],[3,"Sauces","Sauces","Porcini Mushroom Sauce 400g",2,5.8],[3,"Flat-Cut Pasta","Flat-Cut Pasta","Tagliatelle all'Uovo 250g",2,6.5],[4,"Gnocchi","Gnocchi","Pumpkin Gnocchi 400g",2,5.8],[4,"Sauces","Sauces","Porcini Mushroom Sauce 400g",2,5.8],[4,"Gnocchi","Gnocchi","Truffle Gnocchi 400g",2,7.5],[5,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",1,6.5],[5,"Sauces","Sauces","Porcini Mushroom Sauce 400g",1,5.8],[5,"Filled Pasta","Filled Pasta","Four Cheese Ravioli 325g",2,8.0],[6,"Gnocchi","Gnocchi","Potato Gnocchi 500g",2,5.5],[6,"Sauces","Sauces","Tomato & Basil Sauce 400g",1,5.0],[6,"Gnocchi","Gnocchi","Truffle Gnocchi 400g",1,7.5],[6,"Sauces","Sauces","Porcini Mushroom Sauce 400g",2,5.8],[6,"Filled Pasta","Filled Pasta","Four Cheese Ravioli 325g",2,8.0],[6,"Gnocchi","Gnocchi","Pumpkin Gnocchi 400g",2,5.8],[6,"Filled Pasta","Filled Pasta","Creamy Pumpkin & Cheese Tortellini 565g",1,9.0],[6,"Pasta Kits","Pasta Kits","Ravioli Pasta Kit for 2",1,12.5],[7,"Gnocchi","Gnocchi","Truffle Gnocchi 400g",2,7.5],[7,"Filled Pasta","Filled Pasta","Basil & Pine Nuts Tortellini 325g",1,8.5],[7,"Pasta Kits","Pasta Kits","Ravioli Pasta Kit for 2",1,12.5],[7,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",2,6.5],[8,"Sauces","Sauces","Four Cheese Sauce 400g",2,5.5],[8,"Flat-Cut Pasta","Flat-Cut Pasta","Tagliatelle all'Uovo 250g",2,6.5],[8,"Filled Pasta","Filled Pasta","Basil & Pine Nuts Tortellini 325g",1,8.5],[8,"Filled Pasta","Filled Pasta","Creamy Pumpkin & Cheese Tortellini 565g",2,9.0],[8,"Gnocchi","Gnocchi","Potato Gnocchi 500g",1,5.5],[8,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",1,6.5],[8,"Filled Pasta","Filled Pasta","Four Cheese Ravioli 325g",1,8.0],[9,"Filled Pasta","Filled Pasta","Basil & Pine Nuts Tortellini 325g",1,8.5],[9,"Gnocchi","Gnocchi","Truffle Gnocchi 400g",2,7.5],[9,"Gnocchi","Gnocchi","Potato Gnocchi 500g",3,5.5],[9,"Sauces","Sauces","Four Cheese Sauce 400g",2,5.5],[9,"Filled Pasta","Filled Pasta","Porcini Mushroom Ravioli 325g",1,8.8],[9,"Pasta Kits","Pasta Kits","Tortelloni Pasta Kit for 2",3,12.0],[9,"Flat-Cut Pasta","Flat-Cut Pasta","Tagliatelle all'Uovo 250g",1,6.5],[9,"Filled Pasta","Filled Pasta","Four Cheese Ravioli 325g",2,8.0],[10,"Filled Pasta","Filled Pasta","Ricotta & Spinach Tortellini 600g",3,9.5],[10,"Gnocchi","Gnocchi","Pumpkin Gnocchi 400g",2,5.8],[10,"Flat-Cut Pasta","Flat-Cut Pasta","Tagliatelle all'Uovo 250g",1,6.5],[10,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",1,6.5],[10,"Pasta Kits","Pasta Kits","Ravioli Pasta Kit for 2",3,12.5],[10,"Filled Pasta","Filled Pasta","Four Cheese Ravioli 325g",3,8.0],[10,"Sauces","Sauces","Porcini Mushroom Sauce 400g",1,5.8],[11,"Filled Pasta","Filled Pasta","Porcini Mushroom Ravioli 325g",2,8.8],[11,"Gnocchi","Gnocchi","Truffle Gnocchi 400g",3,7.5],[11,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",2,6.5],[11,"Gnocchi","Gnocchi","Potato Gnocchi 500g",1,5.5],[12,"Filled Pasta","Filled Pasta","Basil & Pine Nuts Tortellini 325g",2,8.5],[12,"Pasta Kits","Pasta Kits","Ravioli Pasta Kit for 2",2,12.5],[12,"Pasta Kits","Pasta Kits","Tortelloni Pasta Kit for 2",1,12.0],[12,"Filled Pasta","Filled Pasta","Four Cheese Ravioli 325g",2,8.0],[12,"Flat-Cut Pasta","Flat-Cut Pasta","Tagliatelle all'Uovo 250g",1,6.5],[12,"Filled Pasta","Filled Pasta","Ricotta & Spinach Tortellini 600g",1,9.5],[13,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",2,6.5],[13,"Filled Pasta","Filled Pasta","Porcini Mushroom Ravioli 325g",4,8.8],[13,"Gnocchi","Gnocchi","Truffle Gnocchi 400g",2,7.5],[13,"Pasta Kits","Pasta Kits","Ravioli Pasta Kit for 2",2,12.5],[13,"Filled Pasta","Filled Pasta","Basil & Pine Nuts Tortellini 325g",1,8.5],[13,"Gnocchi","Gnocchi","Potato Gnocchi 500g",2,5.5],[13,"Filled Pasta","Filled Pasta","Creamy Pumpkin & Cheese Tortellini 565g",1,9.0],[14,"Filled Pasta","Filled Pasta","Basil & Pine Nuts Tortellini 325g",2,8.5],[14,"Filled Pasta","Filled Pasta","Ricotta & Spinach Tortellini 600g",1,9.5],[14,"Flat-Cut Pasta","Flat-Cut Pasta","Pappardelle all'Uovo 250g",1,6.8],[14,"Sauces","Sauces","Tomato & Basil Sauce 400g",1,5.0],[14,"Flat-Cut Pasta","Flat-Cut Pasta","Tagliatelle all'Uovo 250g",3,6.5],[14,"Filled Pasta","Filled Pasta","Four Cheese Ravioli 325g",1,8.0],[14,"Pasta Kits","Pasta Kits","Ravioli Pasta Kit for 2",2,12.5],[14,"Gnocchi","Gnocchi","Pumpkin Gnocchi 400g",2,5.8],[15,"Filled Pasta","Filled Pasta","Creamy Pumpkin & Cheese Tortellini 565g",2,9.0],[15,"Pasta Kits","Pasta Kits","Tortelloni Pasta Kit for 2",1,12.0],[15,"Sauces","Sauces","Four Cheese Sauce 400g",1,5.5],[16,"Sauces","Sauces","Four Cheese Sauce 400g",3,5.5],[16,"Filled Pasta","Filled Pasta","Ricotta & Spinach Tortellini 600g",2,9.5],[16,"Flat-Cut Pasta","Flat-Cut Pasta","Pappardelle all'Uovo 250g",1,6.8],[16,"Filled Pasta","Filled Pasta","Porcini Mushroom Ravioli 325g",3,8.8],[17,"Filled Pasta","Filled Pasta","Four Cheese Ravioli 325g",1,8.0],[17,"Sauces","Sauces","Tomato & Basil Sauce 400g",2,5.0],[17,"Flat-Cut Pasta","Flat-Cut Pasta","Tagliatelle all'Uovo 250g",1,6.5],[18,"Flat-Cut Pasta","Flat-Cut Pasta","Tagliatelle all'Uovo 250g",1,6.5],[18,"Filled Pasta","Filled Pasta","Four Cheese Ravioli 325g",2,8.0],[18,"Gnocchi","Gnocchi","Pumpkin Gnocchi 400g",1,5.8],[19,"Filled Pasta","Filled Pasta","Creamy Pumpkin & Cheese Tortellini 565g",3,9.0],[19,"Flat-Cut Pasta","Flat-Cut Pasta","Pappardelle all'Uovo 250g",1,6.8],[19,"Gnocchi","Gnocchi","Truffle Gnocchi 400g",2,7.5],[19,"Gnocchi","Gnocchi","Pumpkin Gnocchi 400g",1,5.8],[19,"Sauces","Sauces","Four Cheese Sauce 400g",1,5.5],[19,"Gnocchi","Gnocchi","Potato Gnocchi 500g",2,5.5],[19,"Flat-Cut Pasta","Flat-Cut Pasta","Tagliatelle all'Uovo 250g",1,6.5],[20,"Flat-Cut Pasta","Flat-Cut Pasta","Pappardelle all'Uovo 250g",1,6.8],[20,"Gnocchi","Gnocchi","Potato Gnocchi 500g",1,5.5],[20,"Filled Pasta","Filled Pasta","Porcini Mushroom Ravioli 325g",1,8.8],[21,"Gnocchi","Gnocchi","Pumpkin Gnocchi 400g",1,5.8],[21,"Pasta Kits","Pasta Kits","Ravioli Pasta Kit for 2",2,12.5],[21,"Sauces","Sauces","Four Cheese Sauce 400g",3,5.5],[21,"Gnocchi","Gnocchi","Truffle Gnocchi 400g",1,7.5],[21,"Gnocchi","Gnocchi","Potato Gnocchi 500g",3,5.5],[21,"Filled Pasta","Filled Pasta","Ricotta & Spinach Tortellini 600g",2,9.5],[21,"Sauces","Sauces","Tomato & Basil Sauce 400g",1,5.0],[22,"Gnocchi","Gnocchi","Potato Gnocchi 500g",3,5.5],[22,"Pasta Kits","Pasta Kits","Ravioli Pasta Kit for 2",2,12.5],[22,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",1,6.5],[22,"Filled Pasta","Filled Pasta","Porcini Mushroom Ravioli 325g",2,8.8],[23,"Gnocchi","Gnocchi","Potato Gnocchi 500g",1,5.5],[23,"Filled Pasta","Filled Pasta","Creamy Pumpkin & Cheese Tortellini 565g",3,9.0],[23,"Sauces","Sauces","Tomato & Basil Sauce 400g",2,5.0],[23,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",1,6.5],[23,"Pasta Kits","Pasta Kits","Ravioli Pasta Kit for 2",1,12.5],[23,"Flat-Cut Pasta","Flat-Cut Pasta","Pappardelle all'Uovo 250g",1,6.8],[23,"Sauces","Sauces","Porcini Mushroom Sauce 400g",2,5.8],[23,"Filled Pasta","Filled Pasta","Ricotta & Spinach Tortellini 600g",1,9.5],[24,"Flat-Cut Pasta","Flat-Cut Pasta","Pappardelle all'Uovo 250g",1,6.8],[24,"Gnocchi","Gnocchi","Truffle Gnocchi 400g",3,7.5],[24,"Filled Pasta","Filled Pasta","Basil & Pine Nuts Tortellini 325g",3,8.5],[24,"Pasta Kits","Pasta Kits","Tortelloni Pasta Kit for 2",3,12.0],[24,"Filled Pasta","Filled Pasta","Four Cheese Ravioli 325g",1,8.0],[25,"Filled Pasta","Filled Pasta","Ricotta & Spinach Tortellini 600g",2,9.5],[25,"Filled Pasta","Filled Pasta","Creamy Pumpkin & Cheese Tortellini 565g",2,9.0],[25,"Sauces","Sauces","Tomato & Basil Sauce 400g",1,5.0],[25,"Flat-Cut Pasta","Flat-Cut Pasta","Tagliatelle all'Uovo 250g",2,6.5],[25,"Flat-Cut Pasta","Flat-Cut Pasta","Pappardelle all'Uovo 250g",1,6.8],[25,"Gnocchi","Gnocchi","Truffle Gnocchi 400g",4,7.5],[26,"Gnocchi","Gnocchi","Pumpkin Gnocchi 400g",1,5.8],[26,"Sauces","Sauces","Porcini Mushroom Sauce 400g",1,5.8],[26,"Sauces","Sauces","Four Cheese Sauce 400g",1,5.5],[26,"Filled Pasta","Filled Pasta","Basil & Pine Nuts Tortellini 325g",3,8.5],[26,"Pasta Kits","Pasta Kits","Tortelloni Pasta Kit for 2",1,12.0],[27,"Filled Pasta","Filled Pasta","Ricotta & Spinach Tortellini 600g",3,9.5],[27,"Filled Pasta","Filled Pasta","Four Cheese Ravioli 325g",1,8.0],[27,"Filled Pasta","Filled Pasta","Porcini Mushroom Ravioli 325g",2,8.8],[27,"Filled Pasta","Filled Pasta","Creamy Pumpkin & Cheese Tortellini 565g",1,9.0],[27,"Gnocchi","Gnocchi","Pumpkin Gnocchi 400g",2,5.8],[28,"Sauces","Sauces","Four Cheese Sauce 400g",1,5.5],[28,"Pasta Kits","Pasta Kits","Tortelloni Pasta Kit for 2",1,12.0],[28,"Gnocchi","Gnocchi","Pumpkin Gnocchi 400g",1,5.8],[29,"Gnocchi","Gnocchi","Truffle Gnocchi 400g",3,7.5],[29,"Gnocchi","Gnocchi","Pumpkin Gnocchi 400g",1,5.8],[29,"Flat-Cut Pasta","Flat-Cut Pasta","Tagliatelle all'Uovo 250g",1,6.5],[29,"Pasta Kits","Pasta Kits","Ravioli Pasta Kit for 2",1,12.5],[29,"Filled Pasta","Filled Pasta","Four Cheese Ravioli 325g",1,8.0],[29,"Filled Pasta","Filled Pasta","Porcini Mushroom Ravioli 325g",3,8.8],[29,"Gnocchi","Gnocchi","Potato Gnocchi 500g",2,5.5],[29,"Sauces","Sauces","Four Cheese Sauce 400g",1,5.5],[30,"Gnocchi","Gnocchi","Truffle Gnocchi 400g",1,7.5],[30,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",2,6.5],[30,"Pasta Kits","Pasta Kits","Tortelloni Pasta Kit for 2",1,12.0],[30,"Sauces","Sauces","Porcini Mushroom Sauce 400g",2,5.8],[30,"Pasta Kits","Pasta Kits","Ravioli Pasta Kit for 2",2,12.5],[30,"Filled Pasta","Filled Pasta","Basil & Pine Nuts Tortellini 325g",1,8.5],[31,"Filled Pasta","Filled Pasta","Ricotta & Spinach Tortellini 600g",2,9.5],[31,"Pasta Kits","Pasta Kits","Ravioli Pasta Kit for 2",2,12.5],[31,"Filled Pasta","Filled Pasta","Basil & Pine Nuts Tortellini 325g",1,8.5],[31,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",2,6.5],[32,"Filled Pasta","Filled Pasta","Ricotta & Spinach Tortellini 600g",3,9.5],[32,"Pasta Kits","Pasta Kits","Tortelloni Pasta Kit for 2",2,12.0],[32,"Sauces","Sauces","Four Cheese Sauce 400g",1,5.5],[32,"Sauces","Sauces","Porcini Mushroom Sauce 400g",2,5.8],[33,"Pasta Kits","Pasta Kits","Tortelloni Pasta Kit for 2",1,12.0],[33,"Filled Pasta","Filled Pasta","Creamy Pumpkin & Cheese Tortellini 565g",1,9.0],[33,"Sauces","Sauces","Four Cheese Sauce 400g",2,5.5],[34,"Sauces","Sauces","Porcini Mushroom Sauce 400g",1,5.8],[34,"Pasta Kits","Pasta Kits","Ravioli Pasta Kit for 2",1,12.5],[34,"Gnocchi","Gnocchi","Potato Gnocchi 500g",2,5.5],[34,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",2,6.5],[34,"Filled Pasta","Filled Pasta","Creamy Pumpkin & Cheese Tortellini 565g",1,9.0],[34,"Sauces","Sauces","Four Cheese Sauce 400g",2,5.5],[34,"Gnocchi","Gnocchi","Truffle Gnocchi 400g",1,7.5],[35,"Filled Pasta","Filled Pasta","Creamy Pumpkin & Cheese Tortellini 565g",2,9.0],[35,"Pasta Kits","Pasta Kits","Ravioli Pasta Kit for 2",2,12.5],[35,"Pasta Kits","Pasta Kits","Tortelloni Pasta Kit for 2",1,12.0],[35,"Filled Pasta","Filled Pasta","Basil & Pine Nuts Tortellini 325g",2,8.5],[35,"Flat-Cut Pasta","Flat-Cut Pasta","Pappardelle all'Uovo 250g",1,6.8],[36,"Filled Pasta","Filled Pasta","Ricotta & Spinach Tortellini 600g",3,9.5],[36,"Sauces","Sauces","Porcini Mushroom Sauce 400g",1,5.8],[36,"Sauces","Sauces","Four Cheese Sauce 400g",1,5.5],[36,"Gnocchi","Gnocchi","Pumpkin Gnocchi 400g",3,5.8],[36,"Flat-Cut Pasta","Flat-Cut Pasta","Pappardelle all'Uovo 250g",2,6.8],[36,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",1,6.5],[36,"Pasta Kits","Pasta Kits","Ravioli Pasta Kit for 2",2,12.5],[37,"Pasta Kits","Pasta Kits","Ravioli Pasta Kit for 2",2,12.5],[37,"Filled Pasta","Filled Pasta","Ricotta & Spinach Tortellini 600g",2,9.5],[37,"Flat-Cut Pasta","Flat-Cut Pasta","Pappardelle all'Uovo 250g",2,6.8],[37,"Flat-Cut Pasta","Flat-Cut Pasta","Tagliatelle all'Uovo 250g",3,6.5],[37,"Gnocchi","Gnocchi","Truffle Gnocchi 400g",3,7.5],[37,"Sauces","Sauces","Tomato & Basil Sauce 400g",3,5.0],[38,"Pasta Kits","Pasta Kits","Tortelloni Pasta Kit for 2",1,12.0],[38,"Filled Pasta","Filled Pasta","Creamy Pumpkin & Cheese Tortellini 565g",1,9.0],[38,"Filled Pasta","Filled Pasta","Ricotta & Spinach Tortellini 600g",1,9.5],[38,"Filled Pasta","Filled Pasta","Porcini Mushroom Ravioli 325g",3,8.8],[39,"Filled Pasta","Filled Pasta","Creamy Pumpkin & Cheese Tortellini 565g",1,9.0],[39,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",3,6.5],[39,"Filled Pasta","Filled Pasta","Ricotta & Spinach Tortellini 600g",1,9.5],[39,"Sauces","Sauces","Tomato & Basil Sauce 400g",1,5.0],[39,"Gnocchi","Gnocchi","Potato Gnocchi 500g",3,5.5],[40,"Filled Pasta","Filled Pasta","Ricotta & Spinach Tortellini 600g",1,9.5],[40,"Gnocchi","Gnocchi","Pumpkin Gnocchi 400g",2,5.8],[40,"Filled Pasta","Filled Pasta","Creamy Pumpkin & Cheese Tortellini 565g",2,9.0],[40,"Filled Pasta","Filled Pasta","Basil & Pine Nuts Tortellini 325g",2,8.5],[41,"Gnocchi","Gnocchi","Pumpkin Gnocchi 400g",3,5.8],[41,"Filled Pasta","Filled Pasta","Four Cheese Ravioli 325g",2,8.0],[41,"Pasta Kits","Pasta Kits","Ravioli Pasta Kit for 2",3,12.5],[41,"Filled Pasta","Filled Pasta","Ricotta & Spinach Tortellini 600g",1,9.5],[42,"Gnocchi","Gnocchi","Pumpkin Gnocchi 400g",2,5.8],[42,"Sauces","Sauces","Porcini Mushroom Sauce 400g",1,5.8],[42,"Gnocchi","Gnocchi","Truffle Gnocchi 400g",3,7.5],[43,"Gnocchi","Gnocchi","Truffle Gnocchi 400g",2,7.5],[43,"Filled Pasta","Filled Pasta","Ricotta & Spinach Tortellini 600g",1,9.5],[43,"Sauces","Sauces","Porcini Mushroom Sauce 400g",3,5.8],[44,"Gnocchi","Gnocchi","Potato Gnocchi 500g",2,5.5],[44,"Gnocchi","Gnocchi","Pumpkin Gnocchi 400g",1,5.8],[44,"Sauces","Sauces","Four Cheese Sauce 400g",2,5.5],[44,"Pasta Kits","Pasta Kits","Ravioli Pasta Kit for 2",2,12.5],[45,"Pasta Kits","Pasta Kits","Tortelloni Pasta Kit for 2",2,12.0],[45,"Filled Pasta","Filled Pasta","Basil & Pine Nuts Tortellini 325g",1,8.5],[45,"Sauces","Sauces","Four Cheese Sauce 400g",1,5.5],[45,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",1,6.5],[45,"Gnocchi","Gnocchi","Pumpkin Gnocchi 400g",1,5.8],[46,"Gnocchi","Gnocchi","Potato Gnocchi 500g",1,5.5],[46,"Pasta Kits","Pasta Kits","Ravioli Pasta Kit for 2",2,12.5],[46,"Filled Pasta","Filled Pasta","Ricotta & Spinach Tortellini 600g",1,9.5],[46,"Pasta Kits","Pasta Kits","Tortelloni Pasta Kit for 2",2,12.0],[46,"Filled Pasta","Filled Pasta","Basil & Pine Nuts Tortellini 325g",3,8.5],[47,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",2,6.5],[47,"Flat-Cut Pasta","Flat-Cut Pasta","Pappardelle all'Uovo 250g",1,6.8],[47,"Sauces","Sauces","Tomato & Basil Sauce 400g",2,5.0],[47,"Filled Pasta","Filled Pasta","Basil & Pine Nuts Tortellini 325g",2,8.5],[47,"Filled Pasta","Filled Pasta","Porcini Mushroom Ravioli 325g",2,8.8],[48,"Flat-Cut Pasta","Flat-Cut Pasta","Pappardelle all'Uovo 250g",2,6.8],[48,"Flat-Cut Pasta","Flat-Cut Pasta","Tagliatelle all'Uovo 250g",3,6.5],[48,"Filled Pasta","Filled Pasta","Four Cheese Ravioli 325g",2,8.0],[49,"Gnocchi","Gnocchi","Pumpkin Gnocchi 400g",1,5.8],[49,"Filled Pasta","Filled Pasta","Four Cheese Ravioli 325g",1,8.0],[49,"Sauces","Sauces","Porcini Mushroom Sauce 400g",1,5.8],[49,"Filled Pasta","Filled Pasta","Basil & Pine Nuts Tortellini 325g",2,8.5],[49,"Filled Pasta","Filled Pasta","Porcini Mushroom Ravioli 325g",1,8.8],[50,"Pasta Kits","Pasta Kits","Ravioli Pasta Kit for 2",1,12.5],[50,"Filled Pasta","Filled Pasta","Four Cheese Ravioli 325g",1,8.0],[50,"Sauces","Sauces","Porcini Mushroom Sauce 400g",1,5.8],[50,"Filled Pasta","Filled Pasta","Ricotta & Spinach Tortellini 600g",3,9.5],[50,"Gnocchi","Gnocchi","Pumpkin Gnocchi 400g",1,5.8],[50,"Filled Pasta","Filled Pasta","Porcini Mushroom Ravioli 325g",3,8.8],[50,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",1,6.5],[50,"Sauces","Sauces","Tomato & Basil Sauce 400g",2,5.0],[51,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",2,6.5],[51,"Filled Pasta","Filled Pasta","Four Cheese Ravioli 325g",2,8.0],[51,"Gnocchi","Gnocchi","Potato Gnocchi 500g",2,5.5],[52,"Pasta Kits","Pasta Kits","Tortelloni Pasta Kit for 2",2,12.0],[52,"Filled Pasta","Filled Pasta","Porcini Mushroom Ravioli 325g",1,8.8],[52,"Sauces","Sauces","Porcini Mushroom Sauce 400g",3,5.8],[52,"Gnocchi","Gnocchi","Pumpkin Gnocchi 400g",1,5.8],[52,"Flat-Cut Pasta","Flat-Cut Pasta","Pappardelle all'Uovo 250g",1,6.8],[52,"Pasta Kits","Pasta Kits","Ravioli Pasta Kit for 2",2,12.5],[53,"Filled Pasta","Filled Pasta","Ricotta & Spinach Tortellini 600g",2,9.5],[53,"Flat-Cut Pasta","Flat-Cut Pasta","Pappardelle all'Uovo 250g",1,6.8],[53,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",1,6.5],[53,"Sauces","Sauces","Tomato & Basil Sauce 400g",2,5.0],[54,"Flat-Cut Pasta","Flat-Cut Pasta","Pappardelle all'Uovo 250g",2,6.8],[54,"Pasta Kits","Pasta Kits","Ravioli Pasta Kit for 2",3,12.5],[54,"Filled Pasta","Filled Pasta","Four Cheese Ravioli 325g",2,8.0],[54,"Gnocchi","Gnocchi","Potato Gnocchi 500g",1,5.5],[54,"Filled Pasta","Filled Pasta","Basil & Pine Nuts Tortellini 325g",2,8.5],[55,"Gnocchi","Gnocchi","Pumpkin Gnocchi 400g",1,5.8],[55,"Sauces","Sauces","Tomato & Basil Sauce 400g",1,5.0],[55,"Flat-Cut Pasta","Flat-Cut Pasta","Pappardelle all'Uovo 250g",1,6.8],[55,"Filled Pasta","Filled Pasta","Porcini Mushroom Ravioli 325g",2,8.8],[55,"Gnocchi","Gnocchi","Potato Gnocchi 500g",1,5.5],[55,"Pasta Kits","Pasta Kits","Tortelloni Pasta Kit for 2",1,12.0],[55,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",2,6.5],[55,"Pasta Kits","Pasta Kits","Ravioli Pasta Kit for 2",2,12.5],[56,"Filled Pasta","Filled Pasta","Four Cheese Ravioli 325g",3,8.0],[56,"Sauces","Sauces","Four Cheese Sauce 400g",1,5.5],[56,"Pasta Kits","Pasta Kits","Tortelloni Pasta Kit for 2",2,12.0],[56,"Filled Pasta","Filled Pasta","Creamy Pumpkin & Cheese Tortellini 565g",2,9.0],[56,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",1,6.5],[56,"Gnocchi","Gnocchi","Potato Gnocchi 500g",1,5.5],[56,"Sauces","Sauces","Tomato & Basil Sauce 400g",1,5.0],[57,"Gnocchi","Gnocchi","Truffle Gnocchi 400g",2,7.5],[57,"Flat-Cut Pasta","Flat-Cut Pasta","Pappardelle all'Uovo 250g",2,6.8],[57,"Sauces","Sauces","Tomato & Basil Sauce 400g",2,5.0],[57,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",1,6.5],[58,"Filled Pasta","Filled Pasta","Ricotta & Spinach Tortellini 600g",1,9.5],[58,"Gnocchi","Gnocchi","Truffle Gnocchi 400g",2,7.5],[58,"Sauces","Sauces","Porcini Mushroom Sauce 400g",2,5.8],[58,"Gnocchi","Gnocchi","Potato Gnocchi 500g",2,5.5],[58,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",1,6.5],[58,"Flat-Cut Pasta","Flat-Cut Pasta","Pappardelle all'Uovo 250g",1,6.8],[59,"Filled Pasta","Filled Pasta","Ricotta & Spinach Tortellini 600g",2,9.5],[59,"Gnocchi","Gnocchi","Truffle Gnocchi 400g",3,7.5],[59,"Gnocchi","Gnocchi","Pumpkin Gnocchi 400g",2,5.8],[60,"Filled Pasta","Filled Pasta","Basil & Pine Nuts Tortellini 325g",2,8.5],[60,"Gnocchi","Gnocchi","Truffle Gnocchi 400g",2,7.5],[60,"Sauces","Sauces","Porcini Mushroom Sauce 400g",3,5.8],[60,"Filled Pasta","Filled Pasta","Creamy Pumpkin & Cheese Tortellini 565g",1,9.0],[60,"Flat-Cut Pasta","Flat-Cut Pasta","Fettuccine Spinach 250g",2,6.5],[60,"Filled Pasta","Filled Pasta","Porcini Mushroom Ravioli 325g",1,8.8]];
+const FAMS=['Filled Pasta','Flat-Cut Pasta','Gnocchi','Sauces','Pasta Kits'];
+const FAM_COLORS=['#7C2A35','#C9962B','#5C4030','#7E9A3F','#C97A2E'];
+const STATES=['NSW','VIC','QLD','WA','SA'];
+const RETAILERS=['Woolworths','Coles'];
+const RETAILER_BADGE={
+  'Woolworths':{bg:'#E3EDE1',fg:'#1D5636'},
+  'Coles':{bg:'#F7E1E3',fg:'#7C2A35'}
+};
+function retBadge(r){
+  const c=RETAILER_BADGE[r]||{bg:'#EEE',fg:'#555'};
+  return `<span class="badge" style="background:${c.bg};color:${c.fg}">${r}</span>`;
+}
+const STORES=[...new Set(VISITS.map(v=>v[2]))].sort();
+const EMPS=[...new Set(VISITS.map(v=>v[3]))].sort();
+const WEEKS=[...new Set(VISITS.map(v=>v[8]))];
+const OR='#C1432A',GR='#6E6759',OR2='#D65A38';
+const GOLD='#E8A020';
+
+// Rule: ALL words in the featured label must appear in the pack name.
+const FEATURED=[
+  {code:'RN-TG01', label:'Truffle Gnocchi', test:s=>/truffle/i.test(s)},
+  {code:'RN-PM02', label:'Porcini Mushroom Ravioli', test:s=>/porcini/i.test(s)&&/ravioli/i.test(s)},
+  {code:'RN-BP03', label:'Basil & Pine Nuts Tortellini', test:s=>/basil/i.test(s)&&/pine/i.test(s)},
+];
+function isFT(sku){return FEATURED.some(b=>b.test(sku));}
+function getFT(sku){return FEATURED.find(b=>b.test(sku));}
+
+let F={regions:[],retailers:[],families:[],stores:[],emps:[],months:[]};
+let CI={};
+let skuCat='Filled Pasta';
+let stSort='units',stQ='',chSort='units',chQ='';
+
+// --- FILTER HELPERS ---
+function matchVisit(v){
+  if(F.regions.length&&!F.regions.includes(v[1]))return false;
+  if(F.retailers.length&&!F.retailers.includes(v[5]))return false;
+  if(F.stores.length&&!F.stores.includes(v[2]))return false;
+  if(F.emps.length&&!F.emps.includes(v[3]))return false;
+  if(F.months.length&&!F.months.includes(v[8]))return false;
+  return true;
+}
+function getMatchIds(){return new Set(VISITS.filter(matchVisit).map(v=>v[0]));}
+function getSales(ids){
+  return SALES.filter(s=>{
+    if(!ids.has(s[0]))return false;
+    if(F.families.length&&!F.families.includes(s[1]))return false;
+    return true;
+  });
+}
+function getVisits(ids){return VISITS.filter(v=>ids.has(v[0]));}
+
+// --- CHIP BUILDER ---
+function chip(cid,items,key){
+  const c=document.getElementById(cid);c.innerHTML='';
+  items.forEach(item=>{
+    const el=document.createElement('div');
+    el.className='chip';el.textContent=item;
+    el.onclick=()=>tog(el,item,key);
+    c.appendChild(el);
+  });
+}
+function tog(el,val,key){
+  const a=F[key],i=a.indexOf(val);
+  if(i>-1){a.splice(i,1);el.classList.remove('active');}
+  else{a.push(val);el.classList.add('active');}
+  apply();
+}
+
+// --- STORE DROPDOWN ---
+function buildSD(){filterSL('');}
+function filterSL(q){
+  const list=document.getElementById('sl');
+  const stores=STORES.filter(s=>!q||s.toLowerCase().includes(q.toLowerCase()));
+  list.innerHTML=stores.map(s=>`<div class="si${F.stores.includes(s)?' sel':''}" onclick="togS('${s.replace(/'/g,"\\'")}')"><div class="scb"><span class="sck">✓</span></div><span>${s}</span></div>`).join('');
+}
+function togS(s){
+  const i=F.stores.indexOf(s);if(i>-1)F.stores.splice(i,1);else F.stores.push(s);
+  filterSL(document.getElementById('ssi').value);
+  const n=F.stores.length;
+  document.getElementById('sbl').textContent=n?`${n} store${n>1?'s':''} selected`:'All stores';
+  apply();
+}
+function toggleDD(){document.getElementById('sdd').classList.toggle('open');}
+
+// --- AMBASSADOR DROPDOWN ---
+function buildED(){filterEL('');}
+function filterEL(q){
+  const list=document.getElementById('el');
+  const emps=EMPS.filter(e=>!q||e.toLowerCase().includes(q.toLowerCase()));
+  list.innerHTML=emps.map(e=>`<div class="si${F.emps.includes(e)?' sel':''}" onclick="togE('${e.replace(/'/g,"\\'")}')"><div class="scb"><span class="sck">✓</span></div><span>${e}</span></div>`).join('');
+}
+function togE(e){
+  const i=F.emps.indexOf(e);if(i>-1)F.emps.splice(i,1);else F.emps.push(e);
+  filterEL(document.getElementById('esi').value);
+  const n=F.emps.length;
+  document.getElementById('ebl').textContent=n?`${n} ambassador${n>1?'s':''} selected`:'All ambassadors';
+  apply();
+}
+function toggleEDD(){document.getElementById('edd').classList.toggle('open');}
+document.addEventListener('click',e=>{
+  if(!document.getElementById('sdw').contains(e.target))document.getElementById('sdd').classList.remove('open');
+  if(!document.getElementById('edw').contains(e.target))document.getElementById('edd').classList.remove('open');
+  if(!document.getElementById('wdw').contains(e.target))document.getElementById('wdd').classList.remove('open');
+});
+
+function safe(fn){try{fn();}catch(e){console.error(fn.name||'fn','error:',e);}}
+function apply(){
+  const ids=getMatchIds();
+  const sv=getSales(ids);
+  safe(()=>updHint(ids,sv));
+  safe(()=>updKPI(ids,sv));
+  safe(()=>updCharts(ids,sv));
+  safe(()=>updSKU());
+  safe(()=>rST(stQ));
+  safe(()=>rCH(chQ));
+  safe(()=>rRT(ids));
+}
+
+function updHint(ids,sv){
+  const a=[];
+  if(F.regions.length)a.push(F.regions.join(', '));
+  if(F.retailers.length)a.push(F.retailers.join(', '));
+  if(F.families.length)a.push(F.families.join(', '));
+  if(F.stores.length)a.push(F.stores.length+' store'+(F.stores.length>1?'s':''));
+  if(F.emps.length)a.push(F.emps.length+' ambassador'+(F.emps.length>1?'s':''));
+  document.getElementById('fhint').textContent=a.length?`Filtering: ${a.join(' · ')} · ${ids.size} shifts`:'Showing all '+ids.size+' shifts';
+}
+
+function fmt(v){return'$'+(v>=1000?(v/1000).toFixed(1)+'k':Math.round(v).toLocaleString());}
+function fmtFull(v){return'$'+v.toLocaleString('en-AU',{minimumFractionDigits:0,maximumFractionDigits:0});}
+
+function updKPI(ids,sv){
+  const vis=getVisits(ids);
+  const sh=vis.length;
+  const hr=vis.reduce((s,v)=>s+v[6],0);
+  const dm=vis.reduce((s,v)=>s+v[7],0);
+  const u=sv.reduce((s,x)=>s+x[4],0);
+  const rev=sv.reduce((s,x)=>s+x[4]*x[5],0);
+  document.getElementById('ks').textContent=sh;
+  document.getElementById('ku').textContent=u;
+  document.getElementById('krev').textContent=fmt(rev);
+  document.getElementById('krph').textContent=hr>0?'$'+(rev/hr).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,','):'$0';
+  document.getElementById('kd').textContent=dm;
+  document.getElementById('kp').textContent=hr>0?(u/hr).toFixed(2):'0.00';
+}
+
+function dc(id){if(CI[id]){CI[id].destroy();delete CI[id];}}
+function splitFT(salesArr, keyFn){
+  const ft={}, oth={};
+  salesArr.forEach(s=>{
+    const k=keyFn(s); const n=s[4];
+    if(isFT(s[3])){ft[k]=(ft[k]||0)+n;} else {oth[k]=(oth[k]||0)+n;}
+  });
+  return{ft,oth};
+}
+function sortedKeys(ft,oth,n=10){
+  const tot={};
+  Object.keys({...ft,...oth}).forEach(k=>tot[k]=(ft[k]||0)+(oth[k]||0));
+  return Object.entries(tot).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([k])=>k);
+}
+const stackedLegend={display:true,position:'top',labels:{font:{family:'Montserrat',size:10},color:'#5A5A5A',padding:12,usePointStyle:true,pointStyleWidth:10}};
+function totalLabels(ftData,othData){
+  return{display:true,anchor:'end',align:'right',color:'#2A2A2A',font:{family:'Montserrat',size:9.5,weight:'800'},formatter:(v,ctx)=>{const tot=(ftData[ctx.dataIndex]||0)+(othData[ctx.dataIndex]||0);return tot>0?tot:'';},clip:false};
+}
+function totalLabelsTop(ftData,othData){
+  return{display:true,anchor:'end',align:'top',color:'#2A2A2A',font:{family:'Montserrat',size:9.5,weight:'800'},formatter:(v,ctx)=>{const tot=(ftData[ctx.dataIndex]||0)+(othData[ctx.dataIndex]||0);return tot>0?tot:'';},clip:false};
+}
+const tck={font:{family:'Open Sans',size:11},color:'#909090'};
+const grd={color:'#EEEEEE'};
+
+function updCharts(ids,sv){try{
+  const allSv=getSales(new Set(VISITS.filter(matchVisit).map(v=>v[0])));
+
+  dc('ccat');
+  const catFT=FAMS.map(f=>allSv.filter(s=>s[1]===f&&isFT(s[3])).reduce((a,s)=>a+s[4],0));
+  const catOth=FAMS.map(f=>allSv.filter(s=>s[1]===f&&!isFT(s[3])).reduce((a,s)=>a+s[4],0));
+  const catBgFull=FAMS.map((f,i)=>F.families.length===0||F.families.includes(f)?FAM_COLORS[i]:'#E0E0E0');
+  const catBgFT=FAMS.map((f,i)=>F.families.length===0||F.families.includes(f)?GOLD:'#E0E0E0');
+  CI.ccat=new Chart(document.getElementById('ccat'),{
+    type:'bar',
+    data:{labels:FAMS,datasets:[
+      {label:'Other',data:catOth,backgroundColor:catBgFull,borderRadius:0,stack:'u'},
+      {label:'Featured ★',data:catFT,backgroundColor:catBgFT,borderRadius:2,stack:'u',
+        datalabels:totalLabelsTop(catFT,catOth)}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      onClick:(e,els)=>{if(els.length){showCatM(FAMS[els[0].index]);}},
+      onHover:(e,els)=>{e.native.target.style.cursor=els.length?'pointer':'default';},
+      plugins:{
+        datalabels:{display:false},
+        legend:stackedLegend,
+        tooltip:{callbacks:{title:([i])=>`${i.label} — click to drill down`}}
+      },scales:{x:{stacked:true,grid:{display:false},ticks:tck},y:{stacked:true,grid:grd,ticks:tck}}},
+    plugins:[ChartDataLabels]
+  });
+
+  dc('creg');
+  const {ft:regFT,oth:regOth}=splitFT(sv,s=>{const v=VISITS.find(x=>x[0]===s[0]);return v?v[1]:'';});
+  const regKeys=sortedKeys(regFT,regOth,10).filter(k=>k);
+  const rFTd=regKeys.map(k=>regFT[k]||0), rOthd=regKeys.map(k=>regOth[k]||0);
+  CI.creg=new Chart(document.getElementById('creg'),{
+    type:'bar',
+    data:{labels:regKeys,datasets:[
+      {label:'Other',data:rOthd,backgroundColor:'#CFC6B4',borderRadius:0,stack:'u'},
+      {label:'Featured ★',data:rFTd,backgroundColor:GOLD,borderRadius:2,stack:'u',
+        datalabels:totalLabels(rFTd,rOthd)}
+    ]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{
+      datalabels:{display:false},
+      legend:stackedLegend
+    },scales:{x:{stacked:true,grid:grd,ticks:tck},y:{stacked:true,grid:{display:false},ticks:{font:{family:'Open Sans',size:11},color:'#2A2A2A'}}}},
+    plugins:[ChartDataLabels]
+  });
+
+  dc('csto');
+  const{ft:sFT,oth:sOth}=splitFT(sv,s=>{const v=VISITS.find(x=>x[0]===s[0]);return v?v[2]:'';});
+  const sKeys=sortedKeys(sFT,sOth,10).filter(k=>k);
+  const sFTd=sKeys.map(k=>sFT[k]||0), sOthd=sKeys.map(k=>sOth[k]||0);
+  CI.csto=new Chart(document.getElementById('csto'),{
+    type:'bar',
+    data:{labels:sKeys,datasets:[
+      {label:'Other',data:sOthd,backgroundColor:OR,borderRadius:0,stack:'u'},
+      {label:'Featured ★',data:sFTd,backgroundColor:GOLD,borderRadius:2,stack:'u',
+        datalabels:totalLabels(sFTd,sOthd)}
+    ]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{
+      datalabels:{display:false},
+      legend:stackedLegend
+    },scales:{x:{stacked:true,grid:grd,ticks:tck},y:{stacked:true,grid:{display:false},ticks:{font:{family:'Open Sans',size:10},color:'#2A2A2A'}}}},
+    plugins:[ChartDataLabels]
+  });
+
+  dc('cchmp');
+  const{ft:eFT,oth:eOth}=splitFT(sv,s=>{const v=VISITS.find(x=>x[0]===s[0]);return v?v[3]:'';});
+  const eKeys=sortedKeys(eFT,eOth,10).filter(k=>k);
+  const eFTd=eKeys.map(k=>eFT[k]||0), eOthd=eKeys.map(k=>eOth[k]||0);
+  CI.cchmp=new Chart(document.getElementById('cchmp'),{
+    type:'bar',
+    data:{labels:eKeys,datasets:[
+      {label:'Other',data:eOthd,backgroundColor:GR,borderRadius:0,stack:'u'},
+      {label:'Featured ★',data:eFTd,backgroundColor:GOLD,borderRadius:2,stack:'u',
+        datalabels:totalLabels(eFTd,eOthd)}
+    ]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{
+      datalabels:{display:false},
+      legend:stackedLegend
+    },scales:{x:{stacked:true,grid:grd,ticks:tck},y:{stacked:true,grid:{display:false},ticks:{font:{family:'Open Sans',size:10},color:'#2A2A2A'}}}},
+    plugins:[ChartDataLabels]
+  });
+
+  dc('cdemo');
+  const ddm={};getVisits(ids).forEach(v=>{ddm[v[2]]=(ddm[v[2]]||0)+v[7];});
+  const dds=Object.entries(ddm).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  CI.cdemo=new Chart(document.getElementById('cdemo'),{
+    type:'bar',data:{labels:dds.map(([s])=>s),datasets:[{data:dds.map(([,v])=>v),backgroundColor:GR,borderRadius:2}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},datalabels:{display:true,anchor:'end',align:'right',color:GR,font:{family:'Montserrat',size:10,weight:'800'}}},scales:{x:{grid:grd,ticks:tck},y:{grid:{display:false},ticks:{font:{family:'Open Sans',size:10},color:'#2A2A2A'}}}},plugins:[ChartDataLabels]
+  });
+
+  dc('cwk');
+  const wFT={}, wOth={};
+  WEEKS.forEach(m=>{wFT[m]=0;wOth[m]=0;});
+  sv.forEach(s=>{const v=VISITS.find(x=>x[0]===s[0]);if(!v||!wFT.hasOwnProperty(v[8]))return;if(isFT(s[3]))wFT[v[8]]+=s[4];else wOth[v[8]]+=s[4];});
+  const wFTd=WEEKS.map(k=>wFT[k]), wOthd=WEEKS.map(k=>wOth[k]);
+  CI.cwk=new Chart(document.getElementById('cwk'),{
+    type:'bar',
+    data:{labels:WEEKS,datasets:[
+      {label:'Other',data:wOthd,backgroundColor:OR,borderRadius:0,stack:'u'},
+      {label:'Featured ★',data:wFTd,backgroundColor:GOLD,borderRadius:2,stack:'u',
+        datalabels:totalLabelsTop(wFTd,wOthd)}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{
+      datalabels:{display:false},
+      legend:stackedLegend
+    },scales:{x:{stacked:true,grid:{display:false},ticks:tck},y:{stacked:true,grid:grd,ticks:tck,beginAtZero:true}}},
+    plugins:[ChartDataLabels]
+  });
+  }catch(e){console.error('updCharts error:',e);}
+}
+
+// --- SKU PANEL ---
+function buildSkuCats(){
+  const c=document.getElementById('sku-cats');c.innerHTML='';
+  FAMS.forEach(f=>{
+    const el=document.createElement('div');
+    el.className='sku-cat'+(f===skuCat?' active':'');
+    el.textContent=f;
+    el.onclick=()=>{skuCat=f;document.querySelectorAll('.sku-cat').forEach(x=>x.classList.remove('active'));el.classList.add('active');updSKU();};
+    c.appendChild(el);
+  });
+}
+
+function updSKU(){try{
+  const ids=getMatchIds();
+  const sv=getSales(ids).filter(s=>s[1]===skuCat);
+  const skuMap={};sv.forEach(s=>{if(!skuMap[s[3]])skuMap[s[3]]={u:0,rev:0};skuMap[s[3]].u+=s[4];skuMap[s[3]].rev+=s[4]*s[5];});
+  const rows=Object.entries(skuMap).map(([k,v])=>({sku:k,...v})).sort((a,b)=>b.u-a.u);
+
+  dc('csku');
+  const top12=rows.slice(0,12);
+  const baseColor=FAMS.indexOf(skuCat)>=0?FAM_COLORS[FAMS.indexOf(skuCat)]:GR;
+  const skuColors=top12.map(r=>isFT(r.sku)?GOLD:baseColor);
+  const skuBorderColors=top12.map(r=>isFT(r.sku)?'#C07010':'transparent');
+  CI.csku=new Chart(document.getElementById('csku'),{
+    type:'bar',
+    data:{labels:top12.map(r=>(isFT(r.sku)?'★ ':'')+r.sku.substring(0,36)+(r.sku.length>36?'…':'')),datasets:[{data:top12.map(r=>r.u),backgroundColor:skuColors,borderColor:skuBorderColors,borderWidth:1,borderRadius:2,hoverBackgroundColor:OR}]},
+    options:{clip:false,layout:{padding:{right:36}},indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},datalabels:{display:true,anchor:'end',align:'right',color:function(ctx){return skuColors[ctx.dataIndex]||'#2A2A2A';},font:{family:'Montserrat',size:10,weight:'800'}}},scales:{x:{grid:grd,ticks:tck,suggestedMax:function(){return top12.length?Math.max(...top12.map(r=>r.u))*1.22:10;}()},y:{grid:{display:false},ticks:{font:{family:'Open Sans',size:9.5},color:'#2A2A2A'}}}},plugins:[ChartDataLabels]
+  });
+
+  const tb=document.getElementById('tsku-body');
+  tb.innerHTML=rows.map((r,i)=>{
+    const ft=getFT(r.sku);
+    const ftTag=ft?`<span class="ft-badge">★ ${ft.code}</span>`:'';
+    return `<tr class="${i===0?'r1':''} ${ft?'ft-row':''}"><td class="rn">${i+1}</td><td style="max-width:260px;word-break:break-word">${r.sku}${ftTag}</td><td class="${ft?'uv-ft':'uv'}">${r.u}</td><td class="rv">${fmtFull(r.rev)}</td></tr>`;
+  }).join('');
+  }catch(e){console.error('updSKU error:',e);}
+}
+
+// --- TABLES ---
+function rST(q){
+  const ids=getMatchIds();
+  const sm={};
+  getVisits(ids).forEach(v=>{if(!sm[v[2]])sm[v[2]]={s:v[2],ret:v[5],sh:0,hr:0,dm:0,u:0,rev:0};sm[v[2]].sh++;sm[v[2]].hr+=v[6];sm[v[2]].dm+=v[7];});
+  getSales(ids).forEach(s=>{const v=VISITS.find(x=>x[0]===s[0]);if(v&&sm[v[2]]){sm[v[2]].u+=s[4];sm[v[2]].rev+=s[4]*s[5];}});
+  let rows=Object.values(sm).filter(r=>!q||r.s.toLowerCase().includes(q.toLowerCase()));
+  const srt=document.getElementById('st-sort').value;
+  if(srt==='units')rows.sort((a,b)=>b.u-a.u);
+  else if(srt==='rev')rows.sort((a,b)=>b.rev-a.rev);
+  else if(srt==='demos')rows.sort((a,b)=>b.dm-a.dm);
+  else if(srt==='ratio')rows.sort((a,b)=>(b.dm>0?b.u/b.dm:0)-(a.dm>0?a.u/a.dm:0));
+  else if(srt==='retailer')rows.sort((a,b)=>a.ret.localeCompare(b.ret));
+  else rows.sort((a,b)=>a.s.localeCompare(b.s));
+  document.getElementById('tst').innerHTML=rows.map((r,i)=>`<tr class="${i===0?'r1':''}" onclick="showSM('${r.s.replace(/'/g,"\\'")}')"><td class="rn">${i+1}</td><td><strong>${r.s}</strong></td><td style="text-align:center">${r.sh}</td><td>${retBadge(r.ret)}</td><td>${r.dm}</td><td class="uv">${r.u}</td><td class="rv">${fmtFull(r.rev)}</td><td>${r.dm>0?(r.u/r.dm).toFixed(2):'—'}</td></tr>`).join('');
+}
+
+function rCH(q){
+  const ids=getMatchIds();
+  const em={};
+  getVisits(ids).forEach(v=>{if(!em[v[3]])em[v[3]]={e:v[3],sh:0,hr:0,dm:0,u:0,rev:0};em[v[3]].sh++;em[v[3]].hr+=v[6];em[v[3]].dm+=v[7];});
+  getSales(ids).forEach(s=>{const v=VISITS.find(x=>x[0]===s[0]);if(v&&em[v[3]]){em[v[3]].u+=s[4];em[v[3]].rev+=s[4]*s[5];}});
+  let rows=Object.values(em).filter(r=>!q||r.e.toLowerCase().includes(q.toLowerCase()));
+  const srt=document.getElementById('ch-sort').value;
+  if(srt==='units')rows.sort((a,b)=>b.u-a.u);
+  else if(srt==='rev')rows.sort((a,b)=>b.rev-a.rev);
+  else if(srt==='demos')rows.sort((a,b)=>b.dm-a.dm);
+  else rows.sort((a,b)=>a.e.localeCompare(b.e));
+  document.getElementById('tch').innerHTML=rows.map((r,i)=>`<tr class="${i===0?'r1':''}" onclick="showCM('${r.e.replace(/'/g,"\\'")}')"><td class="rn">${i+1}</td><td><strong>${r.e}</strong></td><td>${r.dm}</td><td class="uv">${r.u}</td><td class="rv">${fmtFull(r.rev)}</td><td>${r.dm>0?(r.u/r.dm).toFixed(2):'—'}</td></tr>`).join('');
+}
+
+function rRT(ids){
+  const ret={};
+  getVisits(ids).forEach(v=>{if(!ret[v[5]])ret[v[5]]={r:v[5],sh:0,hr:0,dm:0,u:0,rev:0};ret[v[5]].sh++;ret[v[5]].hr+=v[6];ret[v[5]].dm+=v[7];});
+  getSales(ids).forEach(s=>{const v=VISITS.find(x=>x[0]===s[0]);if(v&&ret[v[5]]){ret[v[5]].u+=s[4];ret[v[5]].rev+=s[4]*s[5];}});
+  const rows=Object.values(ret).sort((a,b)=>b.u-a.u);
+  document.getElementById('trt').innerHTML=rows.map(x=>`<tr style="cursor:pointer" onclick="showRM('${x.r.replace(/'/g,"\\'")}')"><td>${retBadge(x.r)}</td><td>${x.sh}</td><td>${x.dm}</td><td class="uv">${x.u}</td><td class="rv">${fmtFull(x.rev)}</td><td>${x.dm>0?(x.u/x.dm).toFixed(2):'—'}</td><td>${x.hr>0?(x.u/x.hr).toFixed(2):'0.00'}</td></tr>`).join('');
+}
+
+// --- MODALS ---
+function showSM(store){
+  const ids=getMatchIds();
+  const vis=getVisits(ids).filter(v=>v[2]===store);
+  const sales=getSales(ids).filter(s=>vis.some(v=>v[0]===s[0]));
+  const sh=vis.length,hr=vis.reduce((a,v)=>a+v[6],0),dm=vis.reduce((a,v)=>a+v[7],0);
+  const u=sales.reduce((a,s)=>a+s[4],0),rev=sales.reduce((a,s)=>a+s[4]*s[5],0);
+  const famMap={};sales.forEach(s=>{famMap[s[1]]=(famMap[s[1]]||0)+s[4];});
+  const skuMap={};sales.forEach(s=>{if(!skuMap[s[3]])skuMap[s[3]]={u:0,rev:0,fam:s[1]};skuMap[s[3]].u+=s[4];skuMap[s[3]].rev+=s[4]*s[5];});
+  document.getElementById('mtit').textContent=store;
+  document.getElementById('msub').textContent='Store performance · Aug 2026';
+  document.getElementById('mbod').innerHTML=`
+    <div class="msec"><div class="mst">Overview</div><div class="mkg">
+      <div class="mk"><div class="mkl">Shifts</div><div class="mkv">${sh}</div></div>
+      <div class="mk ac"><div class="mkl">Packs sold</div><div class="mkv ac">${u}</div></div>
+      <div class="mk ac"><div class="mkl">Revenue</div><div class="mkv ac">${fmtFull(rev)}</div></div>
+      <div class="mk"><div class="mkl">Tastings</div><div class="mkv">${dm}</div></div>
+      <div class="mk gr"><div class="mkl">Ratio</div><div class="mkv gr">${dm>0?(u/dm).toFixed(2):'—'}</div></div>
+      <div class="mk gr"><div class="mkl">Units/hour</div><div class="mkv gr">${hr>0?(u/hr).toFixed(2):'0.00'}</div></div>
+    </div></div>
+    <div class="msec"><div class="mst">Packs by category</div><table class="dt"><thead><tr><th>Category</th><th>Units</th><th>Revenue</th></tr></thead><tbody>
+      ${Object.entries(famMap).sort((a,b)=>b[1]-a[1]).map(([f,n])=>`<tr><td>${f}</td><td class="uv">${n}</td><td class="rv">${fmtFull(sales.filter(s=>s[1]===f).reduce((a,s)=>a+s[4]*s[5],0))}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="msec"><div class="mst">SKU breakdown — all packs</div><table class="dt"><thead><tr><th>#</th><th>Pack</th><th>Cat.</th><th>Units</th><th>Revenue</th></tr></thead><tbody>
+      ${Object.entries(skuMap).sort((a,b)=>b[1].u-a[1].u).map(([sku,d],i)=>{const ft=getFT(sku);return `<tr class="${ft?'ft-row':''}"><td class="rn">${i+1}</td><td style="max-width:240px;word-break:break-word;font-size:11px">${sku}${ft?`<span class="ft-badge">★ ${ft.code}</span>`:''}</td><td style="font-size:10px;color:var(--muted)">${d.fam}</td><td class="${ft?'uv-ft':'uv'}">${d.u}</td><td class="rv">${fmtFull(d.rev)}</td></tr>`;}).join('')}
+    </tbody></table></div>`;
+  document.getElementById('mo').classList.add('open');
+}
+
+function showCM(emp){
+  const ids=getMatchIds();
+  const vis=getVisits(ids).filter(v=>v[3]===emp);
+  const sales=getSales(ids).filter(s=>vis.some(v=>v[0]===s[0]));
+  const sh=vis.length,hr=vis.reduce((a,v)=>a+v[6],0),dm=vis.reduce((a,v)=>a+v[7],0);
+  const u=sales.reduce((a,s)=>a+s[4],0),rev=sales.reduce((a,s)=>a+s[4]*s[5],0);
+  const stMap={};vis.forEach(v=>{if(!stMap[v[2]])stMap[v[2]]={u:0,rev:0};});
+  sales.forEach(s=>{const v=vis.find(x=>x[0]===s[0]);if(v&&stMap[v[2]]){stMap[v[2]].u+=s[4];stMap[v[2]].rev+=s[4]*s[5];}});
+  const skuMap={};sales.forEach(s=>{if(!skuMap[s[3]])skuMap[s[3]]={u:0,rev:0};skuMap[s[3]].u+=s[4];skuMap[s[3]].rev+=s[4]*s[5];});
+  document.getElementById('mtit').textContent=emp;
+  document.getElementById('msub').textContent='Ambassador performance · Aug 2026';
+  document.getElementById('mbod').innerHTML=`
+    <div class="msec"><div class="mst">Overview</div><div class="mkg">
+      <div class="mk"><div class="mkl">Shifts</div><div class="mkv">${sh}</div></div>
+      <div class="mk ac"><div class="mkl">Packs sold</div><div class="mkv ac">${u}</div></div>
+      <div class="mk ac"><div class="mkl">Revenue</div><div class="mkv ac">${fmtFull(rev)}</div></div>
+      <div class="mk"><div class="mkl">Tastings</div><div class="mkv">${dm}</div></div>
+      <div class="mk gr"><div class="mkl">Ratio</div><div class="mkv gr">${dm>0?(u/dm).toFixed(2):'—'}</div></div>
+    </div></div>
+    <div class="msec"><div class="mst">Top packs sold</div><table class="dt"><thead><tr><th>#</th><th>Pack</th><th>Units</th><th>Revenue</th></tr></thead><tbody>
+      ${Object.entries(skuMap).sort((a,b)=>b[1].u-a[1].u).map(([sku,d],i)=>{const ft=getFT(sku);return `<tr class="${ft?'ft-row':''}"><td class="rn">${i+1}</td><td style="max-width:260px;word-break:break-word;font-size:11px">${sku}${ft?`<span class="ft-badge">★ ${ft.code}</span>`:''}</td><td class="${ft?'uv-ft':'uv'}">${d.u}</td><td class="rv">${fmtFull(d.rev)}</td></tr>`;}).join('')}
+    </tbody></table></div>
+    <div class="msec"><div class="mst">Store breakdown</div><table class="dt"><thead><tr><th>Store</th><th>Units</th><th>Revenue</th></tr></thead><tbody>
+      ${Object.entries(stMap).sort((a,b)=>b[1].u-a[1].u).map(([s,d])=>`<tr><td>${s}</td><td class="uv">${d.u}</td><td class="rv">${fmtFull(d.rev)}</td></tr>`).join('')}
+    </tbody></table></div>`;
+  document.getElementById('mo').classList.add('open');
+}
+
+function showCatM(fam){
+  const ids=getMatchIds();
+  const sv=getSales(ids).filter(s=>s[1]===fam);
+  const u=sv.reduce((a,s)=>a+s[4],0);
+  const rev=sv.reduce((a,s)=>a+s[4]*s[5],0);
+  const skuMap={};
+  sv.forEach(s=>{
+    if(!skuMap[s[3]])skuMap[s[3]]={u:0,rev:0,cat:s[2]};
+    skuMap[s[3]].u+=s[4];
+    skuMap[s[3]].rev+=s[4]*s[5];
+  });
+  const stMap={};
+  sv.forEach(s=>{
+    const v=VISITS.find(x=>x[0]===s[0]);
+    if(v){if(!stMap[v[2]])stMap[v[2]]={u:0,rev:0};stMap[v[2]].u+=s[4];stMap[v[2]].rev+=s[4]*s[5];}
+  });
+  document.getElementById('mtit').textContent=fam;
+  document.getElementById('msub').textContent='Category drill-down · Pack breakdown';
+  document.getElementById('mbod').innerHTML=`
+    <div class="msec"><div class="mst">Overview</div><div class="mkg">
+      <div class="mk ac"><div class="mkl">Total units</div><div class="mkv ac">${u}</div></div>
+      <div class="mk ac"><div class="mkl">Total revenue</div><div class="mkv ac">${fmtFull(rev)}</div></div>
+      <div class="mk gr"><div class="mkl">Avg per unit</div><div class="mkv gr">${u>0?fmtFull(rev/u):'—'}</div></div>
+      <div class="mk"><div class="mkl">Unique packs</div><div class="mkv">${Object.keys(skuMap).length}</div></div>
+    </div></div>
+    <div class="msec"><div class="mst">Packs sold — ${fam}</div>
+    <table class="dt"><thead><tr><th>#</th><th>Pack</th><th>Sub-cat</th><th>Units</th><th>Revenue</th><th>Avg RRP</th></tr></thead><tbody>
+      ${Object.entries(skuMap).sort((a,b)=>b[1].u-a[1].u).map(([sku,d],i)=>{
+        const ft=getFT(sku);
+        return `<tr class="${ft?'ft-row':''}">
+          <td class="rn">${i+1}</td>
+          <td style="max-width:260px;word-break:break-word;font-size:11px">${sku}${ft?`<span class="ft-badge">★ ${ft.code}</span>`:''}</td>
+          <td style="font-size:10px;color:var(--muted)">${d.cat}</td>
+          <td class="${ft?'uv-ft':'uv'}">${d.u}</td>
+          <td class="rv">${fmtFull(d.rev)}</td>
+          <td style="font-size:11px;color:var(--muted)">${fmtFull(d.u>0?d.rev/d.u:0)}</td>
+        </tr>`;
+      }).join('')}
+    </tbody></table></div>
+    <div class="msec"><div class="mst">Store breakdown — ${fam}</div>
+    <table class="dt"><thead><tr><th>Store</th><th>Units</th><th>Revenue</th></tr></thead><tbody>
+      ${Object.entries(stMap).sort((a,b)=>b[1].u-a[1].u).map(([s,d])=>`<tr><td style="font-size:11px">${s}</td><td class="uv">${d.u}</td><td class="rv">${fmtFull(d.rev)}</td></tr>`).join('')}
+    </tbody></table></div>`;
+  document.getElementById('mo').classList.add('open');
+}
+
+function showRM(retailer){
+  const ids=getMatchIds();
+  const vis=getVisits(ids).filter(v=>v[5]===retailer);
+  const sales=getSales(ids).filter(s=>vis.some(v=>v[0]===s[0]));
+  const sh=vis.length,hr=vis.reduce((a,v)=>a+v[6],0),dm=vis.reduce((a,v)=>a+v[7],0);
+  const u=sales.reduce((a,s)=>a+s[4],0),rev=sales.reduce((a,s)=>a+s[4]*s[5],0);
+
+  const famMap={};sales.forEach(s=>{famMap[s[1]]=(famMap[s[1]]||0)+s[4];});
+  const skuMap={};sales.forEach(s=>{if(!skuMap[s[3]])skuMap[s[3]]={u:0,rev:0,fam:s[1]};skuMap[s[3]].u+=s[4];skuMap[s[3]].rev+=s[4]*s[5];});
+  const stMap={};vis.forEach(v=>{if(!stMap[v[2]])stMap[v[2]]={u:0,sh:0,dm:0};stMap[v[2]].sh++;stMap[v[2]].dm+=v[7];});
+  sales.forEach(s=>{const v=vis.find(x=>x[0]===s[0]);if(v&&stMap[v[2]]){stMap[v[2]].u+=s[4];stMap[v[2]].rev=(stMap[v[2]].rev||0)+s[4]*s[5];}});
+  const chMap={};vis.forEach(v=>{if(!chMap[v[3]])chMap[v[3]]={u:0,sh:0};chMap[v[3]].sh++;});
+  sales.forEach(s=>{const v=vis.find(x=>x[0]===s[0]);if(v&&chMap[v[3]]){chMap[v[3]].u+=s[4];}});
+
+  document.getElementById('mtit').textContent=retailer;
+  document.getElementById('msub').textContent='Retailer performance · Aug 2026';
+  document.getElementById('mbod').innerHTML=`
+    <div class="msec"><div class="mst">Overview</div><div class="mkg">
+      <div class="mk"><div class="mkl">Shifts</div><div class="mkv">${sh}</div></div>
+      <div class="mk ac"><div class="mkl">Packs sold</div><div class="mkv ac">${u}</div></div>
+      <div class="mk ac"><div class="mkl">Revenue</div><div class="mkv ac">${fmtFull(rev)}</div></div>
+      <div class="mk"><div class="mkl">Tastings</div><div class="mkv">${dm}</div></div>
+      <div class="mk gr"><div class="mkl">Ratio</div><div class="mkv gr">${dm>0?(u/dm).toFixed(2):'—'}</div></div>
+      <div class="mk gr"><div class="mkl">Units/hour</div><div class="mkv gr">${hr>0?(u/hr).toFixed(2):'0.00'}</div></div>
+    </div></div>
+    <div class="msec"><div class="mst">Packs by category</div><table class="dt"><thead><tr><th>Category</th><th>Units</th><th>Revenue</th></tr></thead><tbody>
+      ${Object.entries(famMap).sort((a,b)=>b[1]-a[1]).map(([f,n])=>`<tr><td>${f}</td><td class="uv">${n}</td><td class="rv">${fmtFull(sales.filter(s=>s[1]===f).reduce((a,s)=>a+s[4]*s[5],0))}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="msec"><div class="mst">SKU breakdown — all packs</div><table class="dt"><thead><tr><th>#</th><th>Pack</th><th>Cat.</th><th>Units</th><th>Revenue</th></tr></thead><tbody>
+      ${Object.entries(skuMap).sort((a,b)=>b[1].u-a[1].u).map(([sku,d],i)=>{const ft=getFT(sku);return `<tr class="${ft?'ft-row':''}"><td class="rn">${i+1}</td><td style="max-width:220px;word-break:break-word;font-size:11px">${sku}${ft?`<span class="ft-badge">★ ${ft.code}</span>`:''}</td><td style="font-size:10px;color:var(--muted)">${d.fam}</td><td class="${ft?'uv-ft':'uv'}">${d.u}</td><td class="rv">${fmtFull(d.rev)}</td></tr>`;}).join('')}
+    </tbody></table></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="msec"><div class="mst">Store breakdown</div><table class="dt"><thead><tr><th>Store</th><th>Shifts</th><th>Units</th><th>Revenue</th></tr></thead><tbody>
+        ${Object.entries(stMap).sort((a,b)=>b[1].u-a[1].u).map(([s,d])=>`<tr><td style="font-size:11px">${s}</td><td>${d.sh}</td><td class="uv">${d.u}</td><td class="rv">${fmtFull(d.rev||0)}</td></tr>`).join('')}
+      </tbody></table></div>
+      <div class="msec"><div class="mst">Ambassadors</div><table class="dt"><thead><tr><th>Ambassador</th><th>Shifts</th><th>Units</th></tr></thead><tbody>
+        ${Object.entries(chMap).sort((a,b)=>b[1].u-a[1].u).map(([c,d])=>`<tr><td>${c}</td><td>${d.sh}</td><td class="uv">${d.u}</td></tr>`).join('')}
+      </tbody></table></div>
+    </div>`;
+  document.getElementById('mo').classList.add('open');
+}
+
+function cMD(){document.getElementById('mo').classList.remove('open');}
+
+function resetAll(){
+  F={regions:[],retailers:[],families:[],stores:[],emps:[],months:[]};
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  document.querySelectorAll('.si').forEach(i=>i.classList.remove('sel'));
+  document.getElementById('ssi').value='';filterSL('');
+  document.getElementById('esi').value='';filterEL('');
+  document.getElementById('wsi').value='';filterWL('');
+  document.getElementById('sbl').textContent='All stores';
+  document.getElementById('ebl').textContent='All ambassadors';
+  document.getElementById('wbl').textContent='All weeks';
+  document.querySelectorAll('.sort-select').forEach(s=>s.value='units');
+  stSort='units';chSort='units';
+  apply();
+}
+
+function init(){
+  chip('crg',STATES,'regions');
+  chip('crt',RETAILERS,'retailers');
+  chip('cc',FAMS,'families');
+  buildWD();
+  buildSD();buildED();buildSkuCats();
+  apply();
+}
+
+function buildWD(){filterWL('');}
+function filterWL(q){
+  const list=document.getElementById('wl');
+  const weeks=WEEKS.filter(w=>!q||w.toLowerCase().includes(q.toLowerCase()));
+  list.innerHTML=weeks.map(w=>`<div class="si${F.months.includes(w)?' sel':''}" onclick="togW('${w.replace(/'/g,"\\'")}')"><div class="scb"><span class="sck">✓</span></div><span>${w}</span></div>`).join('');
+}
+function togW(w){
+  const i=F.months.indexOf(w);if(i>-1)F.months.splice(i,1);else F.months.push(w);
+  filterWL(document.getElementById('wsi').value);
+  const n=F.months.length;
+  document.getElementById('wbl').textContent=n?`${n} week${n>1?'s':''} selected`:'All weeks';
+  apply();
+}
+function toggleWDD(){document.getElementById('wdd').classList.toggle('open');}
+
+init();
+</script>
+</body>
+</html>
